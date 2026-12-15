@@ -2,7 +2,7 @@
 
 The Python CLI calls an OpenAI-compatible Chat Completions endpoint. The base URL ends at the API prefix, usually `/v1`. The platform appends `/chat/completions`. Configure the endpoint with `--base-url` or `AAC_BASE_URL`, and the installed or provider-specific model with `--model` or `AAC_MODEL`. The default URL is `http://127.0.0.1:11434/v1`.
 
-The endpoint must accept `model`, `messages`, and `stream: false` and return text in `choices[0].message.content`. The model must be able to follow a structured JSON output contract and generate Java source. Start with a model that performs well on the requirements and edge cases in your own project.
+The endpoint must accept `model`, `messages`, and `stream: false` and return text in `choices[0].message.content`. The model must be able to follow a structured JSON output contract and generate Java 21 source using stable language features and standard-library APIs. Start with a model that performs well on the requirements and edge cases in your own project.
 
 ## Local model
 

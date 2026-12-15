@@ -9,7 +9,7 @@
     "Unknown paths return status 404 and body not found followed by LF. Other methods on known paths return status 405 and body method not allowed followed by LF.",
     "Set Content-Type to text/plain; charset=utf-8 on every response."
   ],
-  "constraints": ["Use only the Java standard library."],
+  "constraints": ["Use only the Java 21 standard library."],
   "boundaries": ["Handle a request in memory and return a response."],
   "governance": ["Pass the builder's acceptance cases before producing a release artifact."],
   "security_perimeter": ["The service binds to loopback. Its application logic does not initiate connections, spawn processes, or access the filesystem."],

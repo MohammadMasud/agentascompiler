@@ -6,6 +6,7 @@ import re
 import sys
 from pathlib import Path
 
+from .java_target import DEFAULT_JDK_IMAGE
 from .spec import BuildError, load_spec
 
 
@@ -37,7 +38,8 @@ def main(argv=None):
     build.add_argument("--model-timeout", type=bounded_int(1, 600), default=120, metavar="SECONDS")
     build.add_argument("--stage-timeout", type=bounded_int(5, 300), default=60, metavar="SECONDS")
     build.add_argument("--attempts", type=bounded_int(1, 4), default=2)
-    build.add_argument("--image", default=os.getenv("AAC_JDK_IMAGE", "eclipse-temurin:8-jdk"))
+    build.add_argument("--image", default=os.getenv("AAC_JDK_IMAGE", DEFAULT_JDK_IMAGE),
+                       help=f"Java worker image (default: {DEFAULT_JDK_IMAGE})")
     args = parser.parse_args(argv)
 
     try:

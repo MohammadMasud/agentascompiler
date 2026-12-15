@@ -8,7 +8,7 @@
     "Write the Fahrenheit result to standard output with exactly one decimal digit, a period as the decimal separator, and a trailing LF.",
     "Exit with status 2 and write Usage: temperature-cli <celsius> followed by LF to standard error for an invalid argument or argument count."
   ],
-  "constraints": ["Use only the Java standard library."],
+  "constraints": ["Use only the Java 21 standard library."],
   "boundaries": ["Read the command-line argument and produce terminal output."],
   "governance": ["Pass the builder's acceptance cases before producing a release artifact."],
   "security_perimeter": ["Avoid network, subprocess, filesystem, and environment access."],

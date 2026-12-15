@@ -1,17 +1,17 @@
 # AgentAsCompiler
 
-AgentAsCompiler takes a software builder's specification and delivers a tested executable artifact. The first target is Java, with command-line programs and HTTP services. The Python CLI coordinates the model, compilation, acceptance testing, and release. The Java toolchain builds JVM bytecode and packages it in a runnable JAR.
+AgentAsCompiler takes a software builder's specification and delivers a tested executable artifact. The first target is Java 21 LTS, with command-line programs and HTTP services. The Python CLI coordinates the model, compilation, acceptance testing, and release. The Java toolchain builds JVM bytecode and packages it in a runnable JAR.
 
 The builder maintains the intent, requirements, constraints, boundaries, governance, security perimeter, UX guidance, and acceptance cases. Generated Java source stays in a private local debug cache. Each successful release contains the JAR and a build report with its SHA-256 checksum, canonical JSON specification checksum, build environment, and passing case names.
 
 ## Quick start
 
-Use macOS or Linux with Python 3.8 or later and a running Docker engine that can mount files from your home or cache directory. The CLI uses Python's standard library. Docker builds use an Eclipse Temurin JDK 8 image. Run the resulting JAR with a maintained Java 8 or later runtime.
+Use macOS or Linux with Python 3.8 or later and a running Docker engine that can mount files from your home or cache directory. The CLI uses Python's standard library. Docker builds use the Eclipse Temurin JDK 21 image. Run the resulting JAR with Java 21 or later.
 
 ```sh
 git clone https://github.com/MohammadMasud/agentascompiler.git
 cd agentascompiler
-docker pull eclipse-temurin:8-jdk
+docker pull eclipse-temurin:21-jdk
 python3 -m agentascompiler validate examples/temperature-cli.json
 python3 -m agentascompiler build examples/temperature-cli.json --demo
 python3 -m agentascompiler build examples/text-http.json --demo
@@ -38,13 +38,15 @@ curl -fsS --data-binary 'Hello, world' http://127.0.0.1:8080/uppercase
 
 The service binds to IPv4 loopback. Stop it with Ctrl-C. Use `--out path/to/new-release` to build again into a fresh directory. The CLI refuses to overwrite an existing release.
 
-For a bundled demo on a machine with JDK 8 and without Docker, add `--demo --trusted-host-demo`:
+For a bundled demo on a machine with JDK 21 or later and without Docker, add `--demo --trusted-host-demo`:
 
 ```sh
 python3 -m agentascompiler build examples/temperature-cli.json --demo --trusted-host-demo --out dist/host-cli
 ```
 
 The HTTP demo needs permission to bind to loopback on the host when using that option. Model-generated candidates always use the Docker worker.
+
+If you previously set `AAC_JDK_IMAGE`, update it to a JDK 21 or newer image, or unset it to use the default. Rebuild older JARs into a fresh release directory with `--out` to produce Java 21 bytecode.
 
 ## Build your own application
 
@@ -73,4 +75,4 @@ The prototype builds standard-library applications and exercises builder-authore
 - [Local and hosted model configuration](docs/model-configuration.md)
 - [Architecture, controls, and adding a language](docs/architecture.md)
 
-Run the repository tests with `python3 -m unittest discover -s tests -v`.
+Run the repository tests with `python3 -m unittest discover -s tests -v`. Put a JDK 21 or later on `PATH` to run the Java integration tests.

@@ -18,7 +18,7 @@ def run(command, timeout, cwd=None):
     deadline = time.monotonic() + timeout
     output = bytearray()
     child_env = os.environ.copy()
-    for name in ("JAVA_TOOL_OPTIONS", "JDK_JAVA_OPTIONS", "_JAVA_OPTIONS", "CLASSPATH"):
+    for name in ("JAVA_TOOL_OPTIONS", "JDK_JAVA_OPTIONS", "JDK_JAVAC_OPTIONS", "_JAVA_OPTIONS", "CLASSPATH"):
         child_env.pop(name, None)
     child_env["LC_ALL"] = "C"
     try:

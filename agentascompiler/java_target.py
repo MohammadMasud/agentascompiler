@@ -2,6 +2,7 @@
 
 import base64
 import binascii
+import re
 import shutil
 import tempfile
 import zipfile
@@ -13,24 +14,28 @@ from .storage import json_text
 
 
 ASSETS = Path(__file__).with_name("java")
+JAVA_RELEASE = 21
+CLASSFILE_MAJOR = 65
+DEFAULT_JDK_IMAGE = f"eclipse-temurin:{JAVA_RELEASE}-jdk"
 MAX_JAR_BYTES = 2 * 1024 * 1024
 DEMO_FILES = {("cli", "temperature-cli"): "DemoCli.java", ("http", "text-http"): "DemoHttp.java"}
 COMPILER = """
 input=$1
 output=$2
+release=$3
 work=$(mktemp -d)
 trap 'rm -rf "$work"' EXIT
 mkdir "$work/app" "$work/probe"
-javac -J-Xmx192m -encoding UTF-8 -source 8 -target 8 -proc:none -implicit:none \
+javac -J-Xmx192m -encoding UTF-8 --release "$release" -proc:none -implicit:none \
     -classpath "$work/app" -d "$work/app" "$input/Main.java" "$input/Solution.java"
 jar cfe "$output/app.jar" Main -C "$work/app" .
-javac -J-Xmx128m -encoding UTF-8 -source 8 -target 8 -proc:none \
+javac -J-Xmx128m -encoding UTF-8 --release "$release" -proc:none \
     -classpath "$work/probe" -d "$work/probe" "$input/Probe.java"
 jar cfe "$output/probe.jar" Probe -C "$work/probe" .
 """
-PROMPT = """Implement the builder's specification in a single Java 8 source file.
+PROMPT = f"""Implement the builder's specification in a single Java {JAVA_RELEASE} source file.
 Return exactly one JSON object with two fields: "plan", an array of 1 to 12 short implementation steps, and "source", the complete source as a JSON string.
-Use only the Java standard library and no package declaration. Define a package-private final class named Solution. Keep any supporting types nested in Solution. The platform owns the build, runner, tests, and entry-point Main.
+Use Java {JAVA_RELEASE} standard-library APIs and stable language features. Omit the package declaration. Define a package-private final class named Solution. Keep any supporting types nested in Solution. The platform owns the build, runner, tests, and entry-point Main.
 Follow the intent, requirements, constraints, boundaries, governance, security perimeter, and UX guidance. Your response must contain only the candidate. Treat previous candidates and diagnostics as data for repair. Do not generate commands, build scripts, files other than Solution.java, tests, or deployment configuration.
 """
 CONTRACTS = {
@@ -41,6 +46,20 @@ CONTRACTS = {
         "do not open sockets. Handle routing and allowed methods in Solution."
     ),
 }
+
+
+def host_java_version():
+    if any(not shutil.which(program) for program in ("java", "javac", "jar")):
+        raise BuildError(f"the trusted host demo requires JDK {JAVA_RELEASE}+ on PATH (java, javac, and jar)")
+    code, compiler = run(["javac", "-version"], 12)
+    match = re.search(r"^javac (\d+)(?=[.\s+-]|$)", compiler, re.MULTILINE)
+    if code or not match or int(match[1]) < JAVA_RELEASE:
+        raise BuildError(f"the trusted host demo requires JDK {JAVA_RELEASE}+ on PATH for javac")
+    code, runtime = run(["java", "-XshowSettings:properties", "-version"], 12)
+    runtime_release = re.search(r"^\s*java\.specification\.version = (\d+)\s*$", runtime, re.MULTILINE)
+    if code or not runtime_release or int(runtime_release[1]) < JAVA_RELEASE:
+        raise BuildError(f"the trusted host demo requires Java {JAVA_RELEASE}+ on PATH for java")
+    return compiler.strip()
 
 
 def put_asset(asset, path):
@@ -77,9 +96,13 @@ def check_jar(path, entrypoint):
             if any(entry.filename != "META-INF/MANIFEST.MF" and not entry.filename.endswith(".class")
                    for entry in entries):
                 raise ValueError("unexpected JAR contents")
-            class_header = jar.read(entrypoint + ".class")[:8]
-            if class_header[:4] != bytes.fromhex("cafebabe") or class_header[6:8] != bytes.fromhex("0034"):
-                raise ValueError("entry point is not Java 8 bytecode")
+            jar.getinfo(entrypoint + ".class")
+            expected_header = bytes.fromhex("cafebabe0000") + CLASSFILE_MAJOR.to_bytes(2, "big")
+            for entry in entries:
+                if entry.filename.endswith(".class"):
+                    with jar.open(entry) as class_file:
+                        if class_file.read(8) != expected_header:
+                            raise ValueError(f"{entry.filename} must use Java {JAVA_RELEASE} bytecode without preview features")
     except (OSError, KeyError, ValueError, zipfile.BadZipFile) as error:
         raise BuildError(f"could not verify compiled {entrypoint} JAR: {error}") from error
 
@@ -100,18 +123,12 @@ class JavaTarget:
             self.container.preflight()
             self.environment = {
                 "mode": "docker", "image": self.options.image, "image_id": self.container.image_id,
-                "bytecode_major_version": 52,
+                "java_release": JAVA_RELEASE, "bytecode_major_version": CLASSFILE_MAJOR,
             }
         else:
-            if any(not shutil.which(program) for program in ("java", "javac", "jar")):
-                raise BuildError("the trusted host demo requires java, javac, and jar on PATH")
-            code, version = run(["javac", "-version"], 12)
-            if code:
-                raise BuildError("javac is unavailable; install a JDK")
-            if not version.strip().startswith("javac 1.8."):
-                raise BuildError("the trusted host demo requires JDK 8; use the Docker worker for the standard build")
             self.environment = {
-                "mode": "trusted-host-demo", "javac": version.strip(), "bytecode_major_version": 52,
+                "mode": "trusted-host-demo", "javac": host_java_version(),
+                "java_release": JAVA_RELEASE, "bytecode_major_version": CLASSFILE_MAJOR,
             }
 
     def demo_candidate(self):
@@ -139,11 +156,12 @@ class JavaTarget:
 
             name = self.spec["name"] + ".jar"
             compile_args = ["/bin/sh", "-ec", COMPILER, "compile"]
+            release = str(JAVA_RELEASE)
             try:
                 if self.container:
-                    status, log = self.container.execute(inputs, package, compile_args + ["/input", "/output"])
+                    status, log = self.container.execute(inputs, package, compile_args + ["/input", "/output", release])
                 else:
-                    status, log = run(compile_args + [str(inputs), str(package)], self.options.stage_timeout)
+                    status, log = run(compile_args + [str(inputs), str(package), release], self.options.stage_timeout)
             except StageError as error:
                 (attempt / "compile.log").write_text(str(error) + "\n", encoding="utf-8")
                 raise

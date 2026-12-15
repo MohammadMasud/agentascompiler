@@ -6,7 +6,7 @@ A specification is a UTF-8 JSON document. Start by copying either file in [examp
 | --- | --- |
 | `version` | The number `1`. |
 | `name` | A lowercase project slug beginning with a letter, up to 64 characters. |
-| `target` | `{"language":"java","kind":"cli"}` or `{"language":"java","kind":"http"}`. |
+| `target` | `{"language":"java","kind":"cli"}` or `{"language":"java","kind":"http"}`. Both target Java 21. |
 | `intent` | What the software should accomplish and who will use it. |
 | `requirements` | Observable behavior, including failure behavior and edge cases. |
 | `constraints` | Technical constraints such as supported formats and dependencies. |
