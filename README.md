@@ -4,6 +4,12 @@ AgentAsCompiler takes a software builder's specification and delivers a tested e
 
 The builder maintains the intent, requirements, constraints, boundaries, governance, security perimeter, UX guidance, and acceptance cases. Generated Java source stays in a private local debug cache. Each successful release contains the JAR and a build report with its SHA-256 checksum, canonical JSON specification checksum, build environment, and passing case names.
 
+## The code-free software vision
+
+This prototype explores **code-free software**, a development model with two durable artifacts. The human-language specification captures what people want the software to do. The machine-executable artifact delivers that behavior as native machine code or, for Java, JVM bytecode in a runnable JAR.
+
+Generated source, agent plans, and build logs are temporary intermediates for tracking and debugging. The prototype retains them so builders can inspect a run. Once the agents and build environment can reliably reproduce a build from the same specification, builders could regenerate those intermediates on demand and discard them after each run.
+
 ## Quick start
 
 Use macOS or Linux with Python 3.8 or later and a running Docker engine that can mount files from your home or cache directory. The CLI uses Python's standard library. Docker builds use the Eclipse Temurin JDK 21 image. Run the resulting JAR with Java 21 or later.
