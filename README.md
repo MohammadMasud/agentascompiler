@@ -10,6 +10,8 @@ This prototype explores **code-free software**, a development model with two dur
 
 Generated source, agent plans, and build logs are temporary intermediates for tracking and debugging. The prototype retains them so builders can inspect a run. Once the agents and build environment can reliably reproduce a build from the same specification, builders could regenerate those intermediates on demand and discard them after each run.
 
+Once the Agent-as-Compiler matures, the next natural progression would be toward Agent-as-Runtime, where an agent runtime (similar to the JVM) is installed to bypass traditional compilation and process human language into executable instructions using just-in-time (JIT) compilation.
+
 ## Quick start
 
 Use macOS or Linux with Python 3.8 or later and a running Docker engine that can mount files from your home or cache directory. The CLI uses Python's standard library. Docker builds use the Eclipse Temurin JDK 21 image. Run the resulting JAR with Java 21 or later.
