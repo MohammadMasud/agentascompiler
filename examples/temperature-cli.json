@@ -1,0 +1,22 @@
+{
+  "version": 1,
+  "name": "temperature-cli",
+  "target": {"language": "java", "kind": "cli"},
+  "intent": "Convert a whole number of degrees Celsius to Fahrenheit in a command-line utility.",
+  "requirements": [
+    "Accept exactly one argument, a base-10 signed integer between -1000000 and 1000000, inclusive. An optional ASCII plus or minus sign is allowed.",
+    "Write the Fahrenheit result to standard output with exactly one decimal digit, a period as the decimal separator, and a trailing LF.",
+    "Exit with status 2 and write Usage: temperature-cli <celsius> followed by LF to standard error for an invalid argument or argument count."
+  ],
+  "constraints": ["Use only the Java standard library."],
+  "boundaries": ["Read the command-line argument and produce terminal output."],
+  "governance": ["Pass the builder's acceptance cases before producing a release artifact."],
+  "security_perimeter": ["Avoid network, subprocess, filesystem, and environment access."],
+  "ux_guidelines": ["Keep successful output suitable for a shell pipeline."],
+  "acceptance": [
+    {"name": "freezing", "args": ["0"], "exit_code": 0, "stdout": "32.0\n"},
+    {"name": "signed fraction", "args": ["-1"], "exit_code": 0, "stdout": "30.2\n"},
+    {"name": "invalid input", "args": ["hello"], "exit_code": 2, "stdout": "", "stderr": "Usage: temperature-cli <celsius>\n"},
+    {"name": "missing input", "args": [], "exit_code": 2, "stdout": "", "stderr": "Usage: temperature-cli <celsius>\n"}
+  ]
+}

@@ -1,0 +1,23 @@
+{
+  "version": 1,
+  "name": "text-http",
+  "target": {"language": "java", "kind": "http"},
+  "intent": "Provide a small text transformation HTTP service.",
+  "requirements": [
+    "GET /health returns status 200 and body ok followed by LF.",
+    "POST /uppercase returns status 200 and the UTF-8 request body converted to uppercase using locale-independent rules.",
+    "Unknown paths return status 404 and body not found followed by LF. Other methods on known paths return status 405 and body method not allowed followed by LF.",
+    "Set Content-Type to text/plain; charset=utf-8 on every response."
+  ],
+  "constraints": ["Use only the Java standard library."],
+  "boundaries": ["Handle a request in memory and return a response."],
+  "governance": ["Pass the builder's acceptance cases before producing a release artifact."],
+  "security_perimeter": ["The service binds to loopback. Its application logic does not initiate connections, spawn processes, or access the filesystem."],
+  "ux_guidelines": ["Return plain text with concise errors."],
+  "acceptance": [
+    {"name": "health", "method": "GET", "path": "/health", "status": 200, "response": "ok\n", "content_type": "text/plain; charset=utf-8"},
+    {"name": "Unicode conversion", "method": "POST", "path": "/uppercase", "request": "Café\n", "status": 200, "response": "CAFÉ\n"},
+    {"name": "missing route", "method": "GET", "path": "/missing", "status": 404, "response": "not found\n"},
+    {"name": "unsupported method", "method": "GET", "path": "/uppercase", "status": 405, "response": "method not allowed\n"}
+  ]
+}
